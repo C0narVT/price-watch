@@ -1,15 +1,14 @@
-import os, sys, json, urllib.request
+import sys, json, urllib.request
 
 # ---- settings ----
 APP_ID = "530711"          # Steam app ID for DBD - The Halloween Chapter
 THRESHOLD = 40.0           # USD - ping when lowest price is below this
 # ------------------
 
-# Secrets come from GitHub (Settings > Secrets and variables > Actions)
-API_KEY = os.environ["GGDEALS_KEY"]
-WEBHOOK = os.environ["DISCORD_WEBHOOK"]
-USER_ID = os.environ["DISCORD_USER_ID"]
-NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "")   # optional phone push via ntfy
+API_KEY = "AtYnJwx7YXLjYnobCcNoiM3-jmD22ipm"
+WEBHOOK = "https://discord.com/api/webhooks/1583883051698757642/28TVlF9Z6KS4HHvPoQ2UxuowaTW5i1fTFa8B3EMsVej2JPYZS7h_j7TKuSaUebT72aqm"
+USER_ID = "353766957507543041"
+NTFY_TOPIC = ""   # optional: put your ntfy topic name here for phone pushes
 
 HEADERS = {"User-Agent": "price-watch/1.0"}
 
