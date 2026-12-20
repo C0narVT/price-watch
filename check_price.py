@@ -2,7 +2,7 @@ import sys, json, urllib.request
 
 # ---- settings ----
 APP_ID = "530711"          # Steam app ID for DBD - The Halloween Chapter
-THRESHOLD = 999.0           # USD - ping when lowest price is below this
+THRESHOLD = 40.0           # USD - ping when lowest price is below this
 # ------------------
 
 API_KEY = "AtYnJwx7YXLjYnobCcNoiM3-jmD22ipm"
