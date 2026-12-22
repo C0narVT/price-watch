@@ -1,4 +1,4 @@
-import sys, json, urllib.request
+import json, time, urllib.request
 
 # ---- settings ----
 APP_ID = "530711"          # Steam app ID for DBD - The Halloween Chapter
@@ -12,35 +12,50 @@ NTFY_TOPIC = ""   # optional: put your ntfy topic name here for phone pushes
 
 HEADERS = {"User-Agent": "price-watch/1.0"}
 
-url = f"https://api.gg.deals/v1/prices/by-steam-app-id/?ids={APP_ID}&key={API_KEY}&region=us"
-data = json.load(urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS)))
+def check():
+    url = f"https://api.gg.deals/v1/prices/by-steam-app-id/?ids={APP_ID}&key={API_KEY}&region=us"
+    data = json.load(urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS)))
 
-game = data["data"][APP_ID]
-p = game["prices"]
+    game = data["data"][APP_ID]
+    p = game["prices"]
 
-candidates = []
-for label, key in (("Official store", "currentRetail"), ("Keyshop", "currentKeyshops")):
-    if p.get(key) not in (None, ""):
-        candidates.append((float(p[key]), label))
+    candidates = []
+    for label, key in (("Official store", "currentRetail"), ("Keyshop", "currentKeyshops")):
+        if p.get(key) not in (None, ""):
+            candidates.append((float(p[key]), label))
 
-if not candidates:
-    print("No prices listed right now."); sys.exit(0)
+    if not candidates:
+        print("No prices listed right now."); return False
 
-price, where = min(candidates)
-print(f"Lowest: ${price:.2f} ({where})")
+    price, where = min(candidates)
+    print(f"Lowest: ${price:.2f} ({where})")
 
-if price < THRESHOLD:
-    msg = {
-        "content": f"<@{USER_ID}> **{game['title']}** is ${price:.2f} ({where}) - under ${THRESHOLD:.0f}!\n{game['url']}",
-        "allowed_mentions": {"users": [USER_ID]},
-    }
-    urllib.request.urlopen(urllib.request.Request(
-        WEBHOOK, data=json.dumps(msg).encode(),
-        headers={**HEADERS, "Content-Type": "application/json"}))
-    print("Pinged Discord.")
-
-    if NTFY_TOPIC:
+    if price < THRESHOLD:
+        msg = {
+            "content": f"<@{USER_ID}> **{game['title']}** is ${price:.2f} ({where}) - under ${THRESHOLD:.0f}!\n{game['url']}",
+            "allowed_mentions": {"users": [USER_ID]},
+        }
         urllib.request.urlopen(urllib.request.Request(
-            f"https://ntfy.sh/{NTFY_TOPIC}",
-            data=f"{game['title']} is ${price:.2f} ({where})".encode(), headers=HEADERS))
-        print("Sent ntfy push.")
+            WEBHOOK, data=json.dumps(msg).encode(),
+            headers={**HEADERS, "Content-Type": "application/json"}))
+        print("Pinged Discord.")
+
+        if NTFY_TOPIC:
+            urllib.request.urlopen(urllib.request.Request(
+                f"https://ntfy.sh/{NTFY_TOPIC}",
+                data=f"{game['title']} is ${price:.2f} ({where})".encode(), headers=HEADERS))
+            print("Sent ntfy push.")
+        return True
+    return False
+
+
+# GitHub starts this every ~5 min; check every 30 s inside each run.
+CHECKS_PER_RUN = 9      # 9 checks x 30 s = about 4.5 min
+for i in range(CHECKS_PER_RUN):
+    try:
+        if check():
+            break       # pinged - stop so you get at most one ping per run
+    except Exception as e:
+        print("Check failed:", e)
+    if i < CHECKS_PER_RUN - 1:
+        time.sleep(30)
