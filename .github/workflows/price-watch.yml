@@ -1,11 +1,15 @@
 name: price-watch
 on:
   schedule:
-    - cron: "*/5 * * * *"   # every 5 minutes (GitHub's minimum)
+    - cron: "*/5 * * * *"   # GitHub starts a run every ~5 min
   workflow_dispatch:
+concurrency:
+  group: price-watch        # never let two runs overlap
+  cancel-in-progress: false
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 7
     steps:
       - uses: actions/checkout@v5
-      - run: python check_price.py
+      - run: python check_price.py   # checks every 30 s for ~4.5 min
