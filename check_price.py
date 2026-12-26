@@ -49,13 +49,14 @@ def check():
     return False
 
 
-# GitHub starts this every ~5 min; check every 30 s inside each run.
-CHECKS_PER_RUN = 9      # 9 checks x 30 s = about 4.5 min
-for i in range(CHECKS_PER_RUN):
+# Each run keeps checking every 30 s for almost 6 hours (GitHub's job limit).
+# The workflow starts a new run every hour, which waits in line, so there's
+# always one running even when GitHub skips or delays scheduled runs.
+RUN_SECONDS = 5 * 3600 + 50 * 60   # 5 h 50 min
+start = time.time()
+while time.time() - start < RUN_SECONDS:
     try:
-        if check():
-            break       # pinged - stop so you get at most one ping per run
+        check()         # pings every 30 s for as long as the price stays under THRESHOLD
     except Exception as e:
         print("Check failed:", e)
-    if i < CHECKS_PER_RUN - 1:
-        time.sleep(30)
+    time.sleep(30)
